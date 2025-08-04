@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}📗 {{ object.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-success"><i class="bi bi-journal-bookmark-fill"></i> {{ object.title }}</h3>
+  <p class="text-muted">
+    <strong>کد:</strong> {{ object.code }} &nbsp; | &nbsp;
+    <strong>سال:</strong> {{ object.year }}
+  </p>
+  <p>{{ object.description }}</p>
+</div>
+
+<hr>
+
+<h5 class="mt-4"><i class="bi bi-layers"></i> فصل‌ها</h5>
+<div class="row">
+  {% for chapter in publication.ordered_chapters %}
+    <div class="col-md-6 col-lg-4 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="card-title">
+            فصل {{ chapter.number }}: {{ chapter.title }}
+          </h6>
+          <a href="{% url 'chapter_detail' chapter.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill">
+            مشاهده فصل
+          </a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="alert alert-info">فصلی برای این نشریه ثبت نشده است.</div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}مدیریت نشریات{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin_rtl.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <h1 id="site-name">💼 پنل مدیریت نشریات</h1>
+{% endblock %}
+
+{% block nav-global %}
+  {{ block.super }}
+{% endblock %}

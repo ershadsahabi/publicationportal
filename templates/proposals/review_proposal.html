@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}بررسی پیشنهاد{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">📝 بررسی پیشنهاد ویرایش</h3>
+
+<div class="mb-4">
+  <h5>📄 عنوان بخش:</h5>
+  <p><strong>{{ object.section.title }}</strong></p>
+
+  <h5>🔐 وضعیت قفل:</h5>
+  <p class="text-muted mb-2">
+    {% if object.section.lock %}
+      در حال بررسی توسط 
+      <strong>{{ object.section.lock.locked_by.get_full_name|default:object.section.lock.locked_by.username }}</strong>
+      از {{ object.section.lock.locked_at|naturaltime }}
+    {% else %}
+      <span class="text-success">این بخش قفل نشده است.</span>
+    {% endif %}
+  </p>
+
+  <!-- دکمه قفل/آزادسازی -->
+  <form method="post" action="{% url 'toggle_lock' object.section.pk %}" class="d-inline">
+    {% csrf_token %}
+    {% if object.section.lock and object.section.lock.locked_by == request.user %}
+      <button type="submit" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-unlock"></i> آزادسازی قفل
+      </button>
+    {% elif not object.section.lock %}
+      <button type="submit" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-lock"></i> قفل کردن برای بررسی
+      </button>
+    {% endif %}
+  </form>
+</div>
+
+<hr>
+
+<h5>📝 محتوای فعلی:</h5>
+<div class="border rounded bg-light p-3 mb-3" style="white-space: pre-wrap;">
+  {{ object.section.current_content|default:"(بدون محتوا)" }}
+</div>
+
+<h5>💡 محتوای پیشنهادی:</h5>
+<div class="border rounded bg-warning-subtle p-3 mb-3" style="white-space: pre-wrap;">
+  {{ object.proposed_content }}
+</div>
+
+<form method="post">
+  {% csrf_token %}
+
+  <div class="mb-3">
+    {{ form.review_comment.label_tag }}
+    {{ form.review_comment }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">🔎 نتیجه بررسی:</label>
+    {{ form.action }}
+  </div>
+
+  <div class="mb-3">
+    {{ form.edited_content.label_tag }}
+    {{ form.edited_content }}
+    <div class="form-text">در صورت نیاز به اعمال تغییرات، این قسمت را ویرایش کنید.</div>
+  </div>
+
+  <button type="submit" class="btn btn-success">
+    <i class="bi bi-check-circle"></i> ذخیره نتیجه
+  </button>
+  <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> بازگشت
+  </a>
+</form>
+{% endblock %}

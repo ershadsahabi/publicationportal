@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}داشبورد مدیر{% endblock %}
+{% load humanize %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold"><i class="bi bi-layout-text-window"></i> داشبورد بررسی پیشنهادها</h2>
+
+<!-- کارت‌های آماری -->
+<div class="row mb-4 g-3">
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm {% if filter_status == 'all' %}border-primary{% endif %}">
+      <div class="card-body">
+        <h5 class="card-title">🔎 همه</h5>
+        <p class="display-6">{{ counts.all }}</p>
+        <a href="?status=all" class="stretched-link"></a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm {% if filter_status == 'pending' %}border-warning{% endif %}">
+      <div class="card-body">
+        <h5 class="card-title">⏳ در انتظار</h5>
+        <p class="display-6">{{ counts.pending }}</p>
+        <a href="?status=pending" class="stretched-link"></a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm {% if filter_status == 'approved' %}border-success{% endif %}">
+      <div class="card-body">
+        <h5 class="card-title">✅ تایید شده</h5>
+        <p class="display-6">{{ counts.approved }}</p>
+        <a href="?status=approved" class="stretched-link"></a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm {% if filter_status == 'rejected' %}border-danger{% endif %}">
+      <div class="card-body">
+        <h5 class="card-title">❌ رد شده</h5>
+        <p class="display-6">{{ counts.rejected }}</p>
+        <a href="?status=rejected" class="stretched-link"></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- جدول پیشنهادها -->
+<div class="table-responsive shadow-sm rounded">
+  <table class="table align-middle table-hover">
+    <thead class="table-light">
+      <tr>
+        <th>📄 بخش</th>
+        <th>👤 کاربر</th>
+        <th>📅 تاریخ</th>
+        <th>🔐 قفل</th>
+        <th>📌 وضعیت</th>
+        <th>🔧 عملیات</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for proposal in proposals %}
+      <tr class="{% if not proposal.is_reviewed %}table-warning{% elif proposal.is_approved %}table-success{% else %}table-danger{% endif %}">
+        <td><strong>{{ proposal.section.title }}</strong></td>
+        <td>{{ proposal.proposed_by.get_full_name|default:proposal.proposed_by.username }}</td>
+        <td>{{ proposal.created_at|naturaltime }}</td>
+        <td>
+          {% if proposal.section.lock %}
+            🔒 {{ proposal.section.lock.locked_by.get_full_name|default:proposal.section.lock.locked_by.username }}
+          {% else %}
+            🟢 باز
+          {% endif %}
+        </td>
+        <td>
+          {% if proposal.is_reviewed %}
+            {% if proposal.is_approved %}
+              <span class="badge bg-success">تایید شده</span>
+            {% else %}
+              <span class="badge bg-danger">رد شده</span>
+            {% endif %}
+          {% else %}
+            <span class="badge bg-warning text-dark">در انتظار</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if proposal.section.lock and proposal.section.lock.locked_by != request.user %}
+            <span class="text-muted">در حال بررسی</span>
+          {% else %}
+<a href="{% url 'start_review' proposal.pk %}" class="btn btn-sm btn-outline-primary">
+  <i class="bi bi-eye"></i> بررسی
+</a>
+
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center text-muted">هیچ پیشنهادی موجود نیست.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

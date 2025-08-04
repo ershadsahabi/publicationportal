@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ object.title }}{% endblock %}
+
+{% block content %}
+
+<h3 class="mb-3">📘 بخش {{ object.number }}: {{ object.title }}</h3>
+
+<!-- محتوای اصلی -->
+<div class="mb-4">
+    <strong>محتوا:</strong>
+    <div class="border rounded p-3 bg-light">
+        {{ object.current_content|linebreaks }}
+    </div>
+</div>
+
+{% if object.children.all %}
+  <h5 class="mt-4">📑 زیر‌بخش‌ها</h5>
+  <ul class="list-group">
+    {% for child in object.children.all %}
+      <li class="list-group-item">
+        <a href="{% url 'section_detail' child.pk %}">
+          {{ child.number }}: {{ child.title }}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+
+<!-- وضعیت قفل شدن -->
+{% if object.lock %}
+  <div class="alert alert-warning">
+    این بخش در حال بررسی توسط <strong>{{ object.lock.locked_by.full_name }}</strong> است.
+  </div>
+{% else %}
+  <a href="{% url 'propose_edit' object.pk %}" class="btn btn-sm btn-outline-primary">
+    ✏️ پیشنهاد ویرایش
+  </a>
+{% endif %}
+
+
+<!-- پیشنهادات ویرایش -->
+<h5 class="mt-5">✍️ پیشنهادات ویرایش ثبت‌شده</h5>
+
+{% if object.proposals.exists %}
+  <div class="table-responsive mt-3">
+    <table class="table table-bordered table-sm align-middle">
+      <thead class="table-light text-center">
+        <tr>
+          <th>کاربر</th>
+          <th>تاریخ</th>
+          <th>متن پیشنهادی</th>
+          <th>وضعیت</th>
+          <th>نظر بررسی</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for proposal in object.proposals.all %}
+        <tr class="text-center
+            {% if proposal.is_approved == True %}
+              table-success
+            {% elif proposal.is_approved == False %}
+              table-danger
+            {% elif proposal.is_reviewed == False %}
+              table-warning
+            {% endif %}
+        ">
+          <td>{{ proposal.proposed_by.get_full_name|default:proposal.proposed_by.username }}</td>
+          <td>{{ proposal.created_at|date:"Y/m/d - H:i" }}</td>
+          <td class="text-start" style="white-space: pre-wrap;">{{ proposal.proposed_content }}</td>
+          <td>
+            {% if not proposal.is_reviewed %}
+              ⏳ در انتظار بررسی
+            {% elif proposal.is_approved %}
+              ✅ تایید شده
+            {% elif proposal.is_approved == False %}
+              ❌ رد شده
+            {% else %}
+              ❔ نامشخص
+            {% endif %}
+          </td>
+          <td>
+            {% if proposal.review_comment %}
+              📝 {{ proposal.review_comment|linebreaksbr }}
+              <br><small class="text-muted">بررسی توسط {{ proposal.reviewed_by.get_full_name|default:"-" }}</small>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-secondary mt-3">هیچ پیشنهادی برای این بخش ثبت نشده است.</div>
+{% endif %}
+
+
+<!-- نظرات کاربران -->
+<h5 class="mt-5">💬 نظرات</h5>
+<a href="{% url 'add_comment' object.pk %}" class="btn btn-sm btn-outline-secondary mb-2">افزودن نظر</a>
+<ul class="list-group">
+  {% for comment in object.comments.all %}
+    <li class="list-group-item">
+      <strong>{{ comment.user.get_full_name|default:comment.user.username }}</strong>:
+      {{ comment.text }}
+    </li>
+  {% empty %}
+    <li class="list-group-item text-muted">نظری ثبت نشده است.</li>
+  {% endfor %}
+</ul>
+
+{% endblock %}

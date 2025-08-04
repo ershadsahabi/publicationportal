@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}📘 فصل {{ object.number }} - {{ object.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-primary"><i class="bi bi-journals"></i> فصل {{ object.number }} - {{ object.title }}</h3>
+  <p class="text-muted">در نشریه:
+    <a href="{% url 'publication_detail' object.publication.pk %}" class="text-decoration-none">
+      {{ object.publication.title }}
+    </a>
+  </p>
+</div>
+
+<div class="row">
+  {% for section in object.sections.all %}
+    <div class="col-md-6 col-lg-4 mb-3">
+      <div class="card shadow-sm h-100 border-0">
+        <div class="card-body">
+          <h5 class="card-title text-dark">
+            <i class="bi bi-layout-text-sidebar-reverse"></i> بخش {{ section.number }}
+          </h5>
+          <p class="card-text">{{ section.title }}</p>
+          <a href="{% url 'section_detail' section.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">
+            مشاهده بخش
+          </a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="alert alert-info">بخشی برای این فصل ثبت نشده است.</div>
+  {% endfor %}
+</div>
+{% endblock %}

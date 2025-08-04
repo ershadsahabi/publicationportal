@@ -1,0 +1,42 @@
+body, html {
+  direction: rtl !important;
+  text-align: right !important;
+  font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+}
+
+.module h2, .module caption, .inline-group h2 {
+  text-align: right !important;
+}
+
+fieldset .form-row {
+  float: right;
+  clear: both;
+  width: 100%;
+}
+
+form .form-row label {
+  float: right;
+  text-align: right;
+  margin-right: 10px;
+}
+
+.dashboard .module {
+  text-align: right !important;
+}
+
+#header, #user-tools {
+  direction: rtl;
+  text-align: right;
+}
+
+#user-tools {
+  float: left;
+}
+
+#content h1, .breadcrumbs {
+  text-align: right !important;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}

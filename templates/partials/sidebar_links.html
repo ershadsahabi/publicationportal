@@ -1,0 +1,118 @@
+{% if user.is_authenticated %}
+  <div class="user-info mb-3">
+    👤 {{ user.full_name }}<br>
+    <i class="bi bi-envelope"></i> {{ user.email }}
+  </div>
+
+  <a href="{% url 'system_overview' %}" class="{% if request.resolver_match.url_name == 'system_overview' %}active{% endif %}">
+    <i class="bi bi-graph-up"></i> نمای کلی
+  </a>
+
+  <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+    <i class="bi bi-journals"></i> همه نشریات
+  </a>
+
+<div class="accordion my-3" id="publicationAccordion">
+    {% for publication in publications %}
+      <div class="accordion-item border-0">
+        <h2 class="accordion-header">
+          <button class="accordion-button {% if current_publication_id == publication.id %} {% else %}collapsed{% endif %} py-2 px-3"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#pub{{ publication.id }}">
+            <i class="bi bi-journal-richtext text-primary me-2"></i>
+            {{ publication.title }}
+          </button>
+        </h2>
+        <div id="pub{{ publication.id }}" class="accordion-collapse collapse {% if current_publication_id == publication.id %}show{% endif %}"
+             data-bs-parent="#publicationAccordion">
+          <div class="accordion-body py-2 ps-3">
+
+            {% for chapter in publication.ordered_chapters %}
+              <div class="accordion mb-2" id="chapterAccordion{{ chapter.id }}">
+                <div class="accordion-item border-0">
+                  <h2 class="accordion-header">
+                    <button class="accordion-button {% if current_chapter_id == chapter.id %} {% else %}collapsed{% endif %} py-1 px-2 bg-light small"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#chap{{ chapter.id }}">
+                      <i class="bi bi-book me-2 text-success"></i>
+                      فصل {{ chapter.number }}: {{ chapter.title }}
+                    </button>
+                  </h2>
+                  <div id="chap{{ chapter.id }}" class="accordion-collapse collapse {% if current_chapter_id == chapter.id %}show{% endif %}"
+                       data-bs-parent="#chapterAccordion{{ chapter.id }}">
+                    <div class="accordion-body py-1 ps-3">
+                      <ul class="list-unstyled mb-0">
+                        {% for section in chapter.ordered_sections %}
+                          {% if not section.parent %}
+                            <li>
+                              <a href="{% url 'section_detail' section.pk %}" class="{% if current_section_id == section.pk %}active{% endif %}">
+                                {{ section.number }}: {{ section.title }}
+                              </a>
+                              {% if section.children.all %}
+                                <ul class="ps-3">
+                                  {% for child in section.children.all %}
+                                    <li>
+                                      <a href="{% url 'section_detail' child.pk %}" class="{% if current_section_id == child.pk %}active{% endif %}">
+                                        {{ child.number }}: {{ child.title }}
+                                      </a>
+                                    </li>
+                                  {% endfor %}
+                                </ul>
+                              {% endif %}
+                            </li>
+                          {% endif %}
+                        {% endfor %}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+
+  <a href="{% url 'proposal_list' %}" class="{% if request.resolver_match.url_name == 'proposal_list' %}active{% endif %}">
+    <i class="bi bi-clipboard-check"></i> همه پیشنهادات
+  </a>
+
+  <a href="{% url 'my_proposals' %}" class="{% if request.resolver_match.url_name == 'my_proposals' %}active{% endif %}">
+    <i class="bi bi-pencil-square"></i> پیشنهادات من
+  </a>
+
+  <a href="{% url 'my_comments' %}" class="{% if request.resolver_match.url_name == 'my_comments' %}active{% endif %}">
+    <i class="bi bi-chat-dots"></i> نظرات من
+  </a>
+
+  <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+    <i class="bi bi-person"></i> پروفایل من
+  </a>
+
+  {% if is_admin_user %}
+    <hr class="bg-light">
+    <a href="{% url 'admin_dashboard' %}">
+      <i class="bi bi-tools"></i> داشبورد مدیریت
+    </a>
+    <a href="{% url 'persian_admin:login' %}">
+      <i class="bi bi-shield-lock"></i> ادمین پنل
+    </a>
+  {% endif %}
+
+  <form method="post" action="{% url 'logout' %}" class="mt-3">
+    {% csrf_token %}
+    <button type="submit" class="btn-logout">
+      <i class="bi bi-box-arrow-right"></i> خروج
+    </button>
+  </form>
+
+{% else %}
+  <a href="{% url 'login' %}">
+    <i class="bi bi-box-arrow-in-left"></i> ورود
+  </a>
+{% endif %}

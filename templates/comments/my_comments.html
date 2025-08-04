@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}💬 نظرات من{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-chat-left-dots"></i> نظرات من</h3>
+
+<ul class="list-group">
+  {% for comment in comments %}
+    <li class="list-group-item">
+      <div class="mb-1">
+        <strong>بخش:</strong>
+        <a href="{% url 'section_detail' comment.section.pk %}" class="text-decoration-none">
+          {{ comment.section.title }}
+        </a>
+      </div>
+      <div class="small text-muted">{{ comment.created_at|date:"Y/m/d H:i" }}</div>
+      <div>{{ comment.text|linebreaksbr }}</div>
+    </li>
+  {% empty %}
+    <li class="list-group-item text-center text-muted">نظری ثبت نکرده‌اید.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

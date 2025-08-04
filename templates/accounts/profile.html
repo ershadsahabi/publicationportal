@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}پروفایل کاربر{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">پروفایل شما</h5>
+        <p>نام کامل: {{ user.full_name }}</p>
+        <p>ایمیل: {{ user.email }}</p>
+        <p>نام کاربری: {{ user.username }}</p>
+    </div>
+</div>
+{% endblock %}
